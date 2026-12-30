@@ -1,8 +1,8 @@
 """Write the bus's one-sentence excuse to /output/entry.txt.
 
-The sentence is kept as named fragments -- the denial, the everyday
-evidence, and the closing twist -- so each beat can be audited before
-the single line is written out.
+The sentence is kept whole so its beats -- the denial, the everyday
+evidence, and the closing twist -- can be audited before the single
+line is written out.
 """
 
 from pathlib import Path
