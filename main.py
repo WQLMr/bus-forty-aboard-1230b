@@ -1,34 +1,50 @@
-"""Write the bus's one-sentence excuse to /output/entry.txt.
+"""The bus explains itself in exactly one sentence.
 
-The sentence is kept whole so its beats -- the denial, the everyday
-evidence, and the closing twist -- can be audited before the single
-line is written out.
+Three beats carry the joke: the runner seen through the windscreen,
+the timetable already lost, and the forty riders who outranked two
+lattes. The beats are joined, checked against the one-sentence gate,
+and written to /output/entry.txt.
 """
 
 from pathlib import Path
 
-SENTENCE = (
-    'I saw you sprinting with a coffee in each hand and your card still in your teeth, but I was four minutes late with forty people aboard, so I saved the forty and left the lattes to fend for themselves.'
+BEATS = (
+    "I saw you sprinting with a coffee in each hand "
+    "and your card still in your teeth",
+    "but I was four minutes late with forty people aboard",
+    "so I saved the forty and left the lattes to fend for themselves",
 )
-MAX_CHARS = 280
+LIMIT = 280
 
 
-def guard(sentence: str) -> None:
-    """Refuse anything that is not exactly one short sentence."""
-    assert sentence.strip(), "sentence must not be blank"
-    assert "\n" not in sentence, "sentence must stay on one line"
-    assert len(sentence) <= MAX_CHARS, "sentence exceeds the gate limit"
-    assert sentence.count(".") == 1, "exactly one sentence, one full stop"
-    assert sentence.endswith("."), "sentence must end with a full stop"
+def compose(beats: tuple) -> str:
+    """Join the beats into a single punctuated sentence."""
+    return ", ".join(beats) + "."
 
 
-def main() -> None:
-    guard(SENTENCE)
-    destination = Path("/output/entry.txt")
-    destination.parent.mkdir(parents=True, exist_ok=True)
-    destination.write_text(SENTENCE + "\n", encoding="utf-8")
-    print(SENTENCE)
-    print(f"characters: {len(SENTENCE)}/{MAX_CHARS}")
+def check(sentence: str) -> str:
+    """Enforce the gate: one line, one sentence, within the limit."""
+    problems = []
+    if not sentence.strip():
+        problems.append("blank")
+    if "\n" in sentence:
+        problems.append("more than one line")
+    if len(sentence) > LIMIT:
+        problems.append("over the character limit")
+    if sentence.count(".") != 1 or not sentence.endswith("."):
+        problems.append("not exactly one sentence")
+    if problems:
+        raise ValueError("; ".join(problems))
+    return sentence
+
+
+def main():
+    sentence = check(compose(BEATS))
+    target = Path("/output/entry.txt")
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text(sentence + "\n", encoding="utf-8")
+    print(sentence)
+    print(f"characters: {len(sentence)}/{LIMIT}")
 
 
 if __name__ == "__main__":
